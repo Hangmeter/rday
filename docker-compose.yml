@@ -1,0 +1,64 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: rday_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: rday_db
+    ports:
+      - "5432:5432"
+    volumes:
+     - ./postgres/db_init.sql:/docker-entrypoint-initdb.d/db_init.sql   # инициализация БД
+     - postgres_data:/var/lib/postgresql
+    networks:
+      - rday_net
+
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: rday_api
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "3001:3001"         # host:container
+    depends_on:
+      - postgres
+    volumes:
+      - ./api:/usr/src/app
+      # - /usr/src/app/node_modules
+      # - ./api:/app
+      - /app/node_modules
+    networks:
+      - rday_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: rday_frontend
+    restart: unless-stopped
+    # env_file:
+    #   - .env
+    environment:
+      REACT_APP_API_URL: http://api:3001
+    ports:
+      - "3000:3000"         # React dev server
+    depends_on:
+      - api
+    volumes:
+    - ./frontend:/app         # монтируем всю папку frontend
+    - /app/node_modules               # исключаем node_modules (том)
+    # - /usr/src/app/node_modules
+    networks:
+      - rday_net
+
+volumes:
+  postgres_data:
+
+networks:
+  rday_net:
+    driver: bridge

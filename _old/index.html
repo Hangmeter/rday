@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>День Отмены: Граф связей</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="container">
+        <div id="graph"></div>
+        <div id="panel">
+            <h2>🌐 Граф связей</h2>
+            <p class="subtitle">«День Отмены» — связи героев, событий и объектов</p>
+            
+            <div class="stats" id="stats">
+                <div class="stat-row">
+                    <span class="stat-label">Героев:</span>
+                    <span class="stat-value" id="stat-heroes">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Связей:</span>
+                    <span class="stat-value" id="stat-links">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Событий:</span>
+                    <span class="stat-value" id="stat-events">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Объектов:</span>
+                    <span class="stat-value" id="stat-objects">0</span>
+                </div>
+            </div>
+            
+            <h3>📌 Легенда</h3>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: var(--color-human);"></div>
+                    <span>Люди</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: var(--color-ai);"></div>
+                    <span>Искусственный интеллект</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: var(--color-object);"></div>
+                    <span>Объекты</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: var(--color-event);"></div>
+                    <span>События</span>
+                </div>
+                <div class="legend-item">
+                    <div style="width:20px; height:20px; margin-right:10px; display:flex; align-items:center; justify-content:center;">
+                        <div style="width:8px; height:8px; background:var(--color-object-link); border-radius:50%;"></div>
+                    </div>
+                    <span>Связь через объект</span>
+                </div>
+                <div class="legend-item">
+                    <span style="margin-left:30px;">— — — Обычная связь</span>
+                </div>
+            </div>
+            
+            <h3>🔍 Фильтры</h3>
+            <div class="filter-section">
+                <label class="filter-label">По типу героя:</label>
+                <select id="filter-role">
+                    <option value="all">Все</option>
+                    <option value="Политик">Политики</option>
+                    <option value="Инженер">Инженеры</option>
+                    <option value="Учёный">Учёные</option>
+                    <option value="Клирик">Клирики</option>
+                    <option value="Врач">Врачи</option>
+                    <option value="Художник">Художники</option>
+                    <option value="Солдат">Солдаты</option>
+                    <option value="Ребёнок">Дети</option>
+                    <option value="Рабочий">Рабочие</option>
+                    <option value="ИИ">Искусственный интеллект</option>
+                </select>
+            </div>
+            
+            <div class="filter-section">
+                <label class="filter-label">По новелле:</label>
+                <select id="filter-novella">
+                    <option value="all">Все новеллы</option>
+                    <option value="Политик">Политик</option>
+                    <option value="Инженер">Инженер</option>
+                    <option value="Учёный">Учёный</option>
+                    <option value="Клирик">Клирик</option>
+                    <option value="Врач">Врач</option>
+                    <option value="Художник">Художник</option>
+                    <option value="Солдат">Солдат</option>
+                    <option value="Наблюдатель">Наблюдатель</option>
+                    <option value="Дети">Дети</option>
+                </select>
+            </div>
+            
+            <div class="filter-section">
+                <label class="filter-label">Год (от):</label>
+                <input type="range" id="filter-year" min="2015" max="2035" value="2015" step="1">
+                <span id="year-value">2015</span>
+            </div>
+            
+            <div class="filter-buttons">
+                <button class="btn btn-primary" id="btn-apply">Применить фильтры</button>
+                <button class="btn" id="btn-reset">Сбросить</button>
+            </div>
+            
+            <p class="footer-note">
+                ⚡ Интерактивный граф вселенной «День Отмены»<br>
+                Данные из PostgreSQL • D3.js
+            </p>
+        </div>
+    </div>
+    
+    <div id="tooltip" style="display:none;"></div>
+    
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="scripts.js"></script>
+</body>
+</html>
