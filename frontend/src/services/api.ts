@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Hero, Relation, Event, Object as GraphObject } from '../types';
+import type { Hero, Relation, Event, Object as GraphObject } from '../types/types';
 
 const API_URL = process.env.NODE_ENV === 'production' 
   ? '/api' 

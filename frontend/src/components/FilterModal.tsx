@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, Select, Button, Space, Form } from 'antd';
 import { FilterOutlined, ClearOutlined } from '@ant-design/icons';
-import { HeroesFilter, Hero } from '../types';
+import { HeroesFilter, Hero } from '../types/types';
 
 const { Option } = Select;
 

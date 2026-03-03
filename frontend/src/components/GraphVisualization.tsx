@@ -2,16 +2,15 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as d3 from 'd3';
 import { Card, Spin, Alert, Select, Slider, Button, Space, Typography, Tooltip, Badge } from 'antd';
 import { ReloadOutlined, FilterOutlined, ClearOutlined } from '@ant-design/icons';
+
 import { 
   fetchHeroes, 
   fetchRelations, 
   fetchEvents, 
   fetchObjects 
 } from '../services/api';
-import type { Hero, Relation, Event, Object as GraphObject } from '../services/api';
 
-// остальной код...
-
+import type { Hero, Relation, Event, Object as GraphObject } from '../types/types';
 
 const { Title, Text } = Typography;
 const { Option } = Select;

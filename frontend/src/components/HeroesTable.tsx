@@ -1,7 +1,7 @@
 import React from 'react';
 import { Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { Hero, SortField, SortOrder } from '../types';
+import { Hero, SortField, SortOrder } from '../types/types';
 
 interface HeroesTableProps {
   heroes: Hero[];
@@ -26,7 +26,9 @@ const HeroesTable: React.FC<HeroesTableProps> = ({
   pagination
 }) => {
   // Функция для получения цвета статуса
-  const getStatusColor = (status: string): string => {
+  const getStatusColor = (status: string| undefined | null): string => {
+    if (!status) return 'default'; // для undefined, null или пустой строки
+
     if (status.includes('Жив')) return 'green';
     if (status.includes('Умер')) return 'red';
     if (status.includes('Уничтожен')) return 'orange';
@@ -34,7 +36,9 @@ const HeroesTable: React.FC<HeroesTableProps> = ({
   };
 
   // Функция для получения цвета роли
-  const getRoleColor = (role: string): string => {
+  const getRoleColor = (role: string | undefined | null): string => {
+    if (!role) return 'default';
+
     switch (role) {
       case 'ИИ': return 'purple';
       case 'Политик': return 'gold';
@@ -55,15 +59,17 @@ const HeroesTable: React.FC<HeroesTableProps> = ({
       dataIndex: 'name',
       key: 'name',
       sorter: true,
-      sortOrder: sortField === 'name' ? sortOrder : null,
-      render: (text: string) => <strong>{text}</strong>
+      sortOrder: sortField === 'name' ? sortOrder : undefined,
+  
+      render: (name?: string) => <strong>{name || 'Без имени'}</strong>
+      // render: (text: string) => <strong>{text}</strong>
     },
     {
       title: 'Роль',
       dataIndex: 'role',
       key: 'role',
       sorter: true,
-      sortOrder: sortField === 'role' ? sortOrder : null,
+      sortOrder: sortField === 'role' ? sortOrder : undefined,
       render: (role: string) => (
         <Tag color={getRoleColor(role)}>{role}</Tag>
       )
@@ -73,7 +79,7 @@ const HeroesTable: React.FC<HeroesTableProps> = ({
       dataIndex: 'status',
       key: 'status',
       sorter: true,
-      sortOrder: sortField === 'status' ? sortOrder : null,
+      sortOrder: sortField === 'status' ? sortOrder : undefined,
       render: (status: string) => (
         <Tag color={getStatusColor(status)}>{status}</Tag>
       )
@@ -83,15 +89,14 @@ const HeroesTable: React.FC<HeroesTableProps> = ({
       dataIndex: 'comment',
       key: 'comment',
       sorter: true,
-      sortOrder: sortField === 'comment' ? sortOrder : null,
+      sortOrder: sortField === 'comment' ? sortOrder : undefined,
       ellipsis: true
     }
   ];
 
   const handleTableChange = (_: any, __: any, sorter: any) => {
     if (sorter && sorter.field) {
-      const order: SortOrder = sorter.order === 'ascend' ? 'asc' : 
-                               sorter.order === 'descend' ? 'desc' : 'asc';
+      const order: SortOrder = sorter.order === 'ascend' ? 'ascend' : 'descend';
       onSort(sorter.field as SortField, order);
     }
   };
