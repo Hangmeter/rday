@@ -4,7 +4,7 @@ import { SearchOutlined, FilterOutlined } from '@ant-design/icons';
 import HeroesTable from '../components/HeroesTable';
 import FilterModal from '../components/FilterModal';
 import { fetchHeroes } from '../services/api';
-import { Hero, HeroesFilter, SortField, SortOrder, Pagination } from '../types';
+import { Hero, HeroesFilter, SortField, SortOrder, Pagination } from '../types/api';
 
 const { Search } = Input;
 
@@ -21,7 +21,7 @@ const HeroesPage: React.FC = () => {
   
   // Состояния для сортировки
   const [sortField, setSortField] = useState<SortField>('name');
-  const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
+  const [sortOrder, setSortOrder] = useState<SortOrder>('ascend');
   
   // Состояния для пагинации
   const [pagination, setPagination] = useState<Pagination>({
@@ -101,8 +101,8 @@ const HeroesPage: React.FC = () => {
         bValue = bValue.toLowerCase();
       }
       
-      if (aValue < bValue) return order === 'asc' ? -1 : 1;
-      if (aValue > bValue) return order === 'asc' ? 1 : -1;
+      if (aValue < bValue) return order === 'ascend' ? -1 : 1;
+      if (aValue > bValue) return order === 'ascend' ? 1 : -1;
       return 0;
     });
   }, []);

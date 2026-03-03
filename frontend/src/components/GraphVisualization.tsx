@@ -8,9 +8,7 @@ import {
   fetchEvents, 
   fetchObjects 
 } from '../services/api';
-import type { Hero, Relation, Event, Object as GraphObject } from '../services/api';
-
-// остальной код...
+import type { Hero, Relation, Event, Object as GraphObject } from '../types/api';
 
 
 const { Title, Text } = Typography;

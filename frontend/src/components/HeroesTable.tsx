@@ -1,7 +1,7 @@
 import React from 'react';
 import { Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { Hero, SortField, SortOrder } from '../types';
+import { Hero, SortField, SortOrder } from '../types/api';
 
 interface HeroesTableProps {
   heroes: Hero[];
@@ -25,6 +25,7 @@ const HeroesTable: React.FC<HeroesTableProps> = ({
   onSort,
   pagination
 }) => {
+  
   // Функция для получения цвета статуса
   const getStatusColor = (status: string): string => {
     if (status.includes('Жив')) return 'green';
@@ -55,7 +56,7 @@ const HeroesTable: React.FC<HeroesTableProps> = ({
       dataIndex: 'name',
       key: 'name',
       sorter: true,
-      sortOrder: sortField === 'name' ? sortOrder : null,
+      sortOrder: sortField === 'name' ? sortOrder : undefined,
       render: (text: string) => <strong>{text}</strong>
     },
     {
@@ -63,7 +64,7 @@ const HeroesTable: React.FC<HeroesTableProps> = ({
       dataIndex: 'role',
       key: 'role',
       sorter: true,
-      sortOrder: sortField === 'role' ? sortOrder : null,
+      sortOrder: sortField === 'role' ? sortOrder : undefined,
       render: (role: string) => (
         <Tag color={getRoleColor(role)}>{role}</Tag>
       )
@@ -73,7 +74,7 @@ const HeroesTable: React.FC<HeroesTableProps> = ({
       dataIndex: 'status',
       key: 'status',
       sorter: true,
-      sortOrder: sortField === 'status' ? sortOrder : null,
+      sortOrder: sortField === 'status' ? sortOrder : undefined,
       render: (status: string) => (
         <Tag color={getStatusColor(status)}>{status}</Tag>
       )
@@ -83,15 +84,14 @@ const HeroesTable: React.FC<HeroesTableProps> = ({
       dataIndex: 'comment',
       key: 'comment',
       sorter: true,
-      sortOrder: sortField === 'comment' ? sortOrder : null,
+      sortOrder: sortField === 'comment' ? sortOrder : undefined,
       ellipsis: true
     }
   ];
 
   const handleTableChange = (_: any, __: any, sorter: any) => {
     if (sorter && sorter.field) {
-      const order: SortOrder = sorter.order === 'ascend' ? 'asc' : 
-                               sorter.order === 'descend' ? 'desc' : 'asc';
+       const order: SortOrder = sorter.order === 'ascend' ? 'ascend' : 'descend';
       onSort(sorter.field as SortField, order);
     }
   };

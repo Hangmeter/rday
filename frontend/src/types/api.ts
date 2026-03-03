@@ -44,7 +44,7 @@ export interface HeroesFilter {
 }
 
 export type SortField = 'name' | 'role' | 'status' | 'comment';
-export type SortOrder = 'asc' | 'desc';
+export type SortOrder = 'ascend' | 'descend';
 
 export interface Pagination {
   current: number;
