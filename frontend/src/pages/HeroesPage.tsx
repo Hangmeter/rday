@@ -2,11 +2,10 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Input, Space, Button, Row, Col, Statistic, message } from 'antd';
 import { SearchOutlined, FilterOutlined } from '@ant-design/icons';
 import HeroesTable from '../components/HeroesTable';
+import HeroCard from '../components/HeroCard';
 import FilterModal from '../components/FilterModal';
-import { fetchHeroes } from '../services/api';
-import type { Hero, HeroesFilter, SortField, SortOrder, Pagination } from '../types/types';
-
-
+import { fetchHeroes, updateHero, fetchRoles, fetchStatuses } from '../services/api';
+import { Hero, HeroesFilter, SortField, SortOrder, Pagination } from '../types/types';
 
 const { Search } = Input;
 
@@ -15,6 +14,11 @@ const HeroesPage: React.FC = () => {
   const [allHeroes, setAllHeroes] = useState<Hero[]>([]);
   const [filteredHeroes, setFilteredHeroes] = useState<Hero[]>([]);
   const [displayedHeroes, setDisplayedHeroes] = useState<Hero[]>([]);
+  
+  // Состояния для карточки героя
+  const [selectedHero, setSelectedHero] = useState<Hero | null>(null);
+  const [heroCardVisible, setHeroCardVisible] = useState(false);
+ 
   
   // Состояния для фильтрации и сортировки
   const [searchText, setSearchText] = useState('');
@@ -37,11 +41,22 @@ const HeroesPage: React.FC = () => {
     Array.from(new Set(allHeroes.map(h => h.role))).sort(),
     [allHeroes]
   );
+
+  const statuses = useMemo(() => {
+  const uniqueStatuses = Array.from(new Set(allHeroes.map(h => h.status).filter(Boolean)));
   
-  const statuses = useMemo(() => 
-    Array.from(new Set(allHeroes.map(h => h.status))).sort(),
-    [allHeroes]
-  );
+  // Если статусов нет, используем резервный список
+  if (uniqueStatuses.length === 0) {
+    return ['Жив', 'Умер', 'Уничтожен', 'Неизвестно', 'Жив, в доме престарелых', 'Жив, в чулане', 'Судьба неизвестна'];
+  }
+  
+  return uniqueStatuses.sort();
+}, [allHeroes]);
+
+  // const statuses = useMemo(() => 
+  //   Array.from(new Set(allHeroes.map(h => h.status))).sort(),
+  //   [allHeroes]
+  // );
 
   // Загрузка данных
   useEffect(() => {
@@ -70,7 +85,11 @@ const HeroesPage: React.FC = () => {
       // Поиск по тексту
       if (search) {
         const searchLower = search.toLowerCase();
-        const nameMatch = hero.name.toLowerCase().includes(searchLower);
+        const fullName = [hero.surname, hero.name, hero.patronymic]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        const nameMatch = fullName.includes(searchLower);
         const commentMatch = hero.comment?.toLowerCase().includes(searchLower);
         if (!nameMatch && !commentMatch) return false;
       }
@@ -95,12 +114,16 @@ const HeroesPage: React.FC = () => {
     order: SortOrder
   ): Hero[] => {
     return [...heroes].sort((a, b) => {
-      let aValue = a[field] || '';
-      let bValue = b[field] || '';
+      let aValue = '';
+      let bValue = '';
       
-      if (typeof aValue === 'string' && typeof bValue === 'string') {
-        aValue = aValue.toLowerCase();
-        bValue = bValue.toLowerCase();
+      if (field === 'name') {
+        // Для имени сортируем по полному имени
+        aValue = [a.surname, a.name, a.patronymic].filter(Boolean).join(' ').toLowerCase();
+        bValue = [b.surname, b.name, b.patronymic].filter(Boolean).join(' ').toLowerCase();
+      } else {
+        aValue = (a[field] || '').toString().toLowerCase();
+        bValue = (b[field] || '').toString().toLowerCase();
       }
       
       if (aValue < bValue) return order === 'ascend' ? -1 : 1;
@@ -156,6 +179,40 @@ const HeroesPage: React.FC = () => {
     setSearchText('');
     setActiveFilter({});
     setPagination(prev => ({ ...prev, current: 1 }));
+  };
+
+  // Обработчики для карточки героя
+  const handleRowClick = (hero: Hero) => {
+    setSelectedHero(hero);
+    setHeroCardVisible(true);
+  };
+
+  const handleHeroSave = async (updatedHero: Hero) => {
+    try {
+      // Отправляем изменения на сервер
+      const savedHero = await updateHero(updatedHero);
+      
+      // Обновляем локальное состояние
+      setAllHeroes(prev => 
+        prev.map(h => h.id === savedHero.id ? savedHero : h)
+      );
+      
+      // Если выбранный герой был изменён, обновляем и его
+      if (selectedHero?.id === savedHero.id) {
+        setSelectedHero(savedHero);
+      }
+      
+      message.success('Данные героя успешно сохранены');
+    } catch (error) {
+      console.error('Ошибка сохранения:', error);
+      message.error('Не удалось сохранить данные героя');
+      throw error; // Пробрасываем ошибку для обработки в карточке
+    }
+  };
+
+  const handleHeroCardClose = () => {
+    setHeroCardVisible(false);
+    setSelectedHero(null);
   };
 
   // Получение активных фильтров для отображения
@@ -225,6 +282,7 @@ const HeroesPage: React.FC = () => {
         sortField={sortField}
         sortOrder={sortOrder}
         onSort={handleSort}
+        onRowClick={handleRowClick}
         pagination={{
           current: pagination.current,
           pageSize: pagination.pageSize,
@@ -242,6 +300,16 @@ const HeroesPage: React.FC = () => {
         roles={roles}
         statuses={statuses}
         initialFilter={activeFilter}
+      />
+
+      {/* Карточка героя */}
+      <HeroCard
+        visible={heroCardVisible}
+        hero={selectedHero}
+        roles={roles}
+        statuses={statuses}
+        onClose={handleHeroCardClose}
+        onSave={handleHeroSave}
       />
     </div>
   );

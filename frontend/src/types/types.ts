@@ -2,6 +2,8 @@
 export interface Hero {
   id: string;
   name: string;
+  surname?: string;      // новое поле
+  patronymic?: string;   // новое поле
   role: string;
   status: string;
   comment: string;

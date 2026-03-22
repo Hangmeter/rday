@@ -16,6 +16,11 @@ export const fetchHeroes = async (): Promise<Hero[]> => {
   return response.data;
 };
 
+export const updateHero = async (hero: Hero): Promise<Hero> => {
+  const response = await api.put(`/heroes/${hero.id}`, hero);
+  return response.data;
+};
+
 export const fetchRelations = async (): Promise<Relation[]> => {
   const response = await api.get('/relations');
   return response.data;
@@ -28,5 +33,15 @@ export const fetchEvents = async (): Promise<Event[]> => {
 
 export const fetchObjects = async (): Promise<GraphObject[]> => {
   const response = await api.get('/objects');
+  return response.data;
+};
+
+export const fetchRoles = async (): Promise<string[]> => {
+  const response = await api.get('/roles');
+  return response.data;
+};
+
+export const fetchStatuses = async (): Promise<string[]> => {
+  const response = await api.get('/statuses');
   return response.data;
 };

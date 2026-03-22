@@ -18,13 +18,37 @@ const pool = new Pool({
 
 // API: получить всех героев
 app.get('/api/heroes', async (req, res) => {
-    try {
-        const result = await pool.query('SELECT id, name, role FROM heroes ORDER BY name');
-        res.json(result.rows);
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: err.message });
+  try {
+    const result = await pool.query('SELECT id, name, surname, patronymic, role, status, comment FROM heroes ORDER BY name');
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/heroes/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, surname, patronymic, role, status, comment } = req.body;
+    
+    const result = await pool.query(
+      `UPDATE heroes 
+       SET name = $1, surname = $2, patronymic = $3, role = $4, status = $5, comment = $6
+       WHERE id = $7 
+       RETURNING *`,
+      [name, surname, patronymic, role, status, comment, id]
+    );
+    
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Герой не найден' });
     }
+    
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // API: получить все связи
@@ -74,6 +98,28 @@ app.get('/api/objects', async (req, res) => {
         console.error(err);
         res.status(500).json({ error: err.message });
     }
+});
+
+// Получить все уникальные роли
+app.get('/api/roles', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT DISTINCT role FROM heroes WHERE role IS NOT NULL ORDER BY role');
+    res.json(result.rows.map(r => r.role));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Получить все уникальные статусы
+app.get('/api/statuses', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT DISTINCT status FROM heroes WHERE status IS NOT NULL ORDER BY status');
+    res.json(result.rows.map(r => r.status));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
 });
 
 app.listen(port, () => {

@@ -9,6 +9,7 @@ interface HeroesTableProps {
   sortField: SortField;
   sortOrder: SortOrder;
   onSort: (field: SortField, order: SortOrder) => void;
+  onRowClick: (hero: Hero) => void;  // новый пропс
   pagination: {
     current: number;
     pageSize: number;
@@ -23,9 +24,11 @@ const HeroesTable: React.FC<HeroesTableProps> = ({
   sortField,
   sortOrder,
   onSort,
+  onRowClick,
   pagination
 }) => {
-  // Функция для получения цвета статуса
+  
+   // Функция для получения цвета статуса
   const getStatusColor = (status: string| undefined | null): string => {
     if (!status) return 'default'; // для undefined, null или пустой строки
 
@@ -52,7 +55,7 @@ const HeroesTable: React.FC<HeroesTableProps> = ({
       default: return 'default';
     }
   };
-
+  
   const columns: ColumnsType<Hero> = [
     {
       title: 'Имя героя',
@@ -60,9 +63,15 @@ const HeroesTable: React.FC<HeroesTableProps> = ({
       key: 'name',
       sorter: true,
       sortOrder: sortField === 'name' ? sortOrder : undefined,
-  
-      render: (name?: string) => <strong>{name || 'Без имени'}</strong>
-      // render: (text: string) => <strong>{text}</strong>
+      render: (name?: string, record?: Hero) => {
+        const fullName = [
+          record?.surname,
+          record?.name,
+          record?.patronymic
+        ].filter(Boolean).join(' ') || name || 'Без имени';
+        
+        return <strong>{fullName}</strong>;
+      }
     },
     {
       title: 'Роль',
@@ -70,8 +79,10 @@ const HeroesTable: React.FC<HeroesTableProps> = ({
       key: 'role',
       sorter: true,
       sortOrder: sortField === 'role' ? sortOrder : undefined,
-      render: (role: string) => (
-        <Tag color={getRoleColor(role)}>{role}</Tag>
+      render: (role?: string) => (
+        <Tag color={getRoleColor(role)}>
+          {role || 'Неизвестно'}
+        </Tag>
       )
     },
     {
@@ -80,8 +91,10 @@ const HeroesTable: React.FC<HeroesTableProps> = ({
       key: 'status',
       sorter: true,
       sortOrder: sortField === 'status' ? sortOrder : undefined,
-      render: (status: string) => (
-        <Tag color={getStatusColor(status)}>{status}</Tag>
+      render: (status?: string) => (
+        <Tag color={getStatusColor(status)}>
+          {status || 'Неизвестно'}
+        </Tag>
       )
     },
     {
@@ -90,6 +103,7 @@ const HeroesTable: React.FC<HeroesTableProps> = ({
       key: 'comment',
       sorter: true,
       sortOrder: sortField === 'comment' ? sortOrder : undefined,
+      render: (comment?: string) => comment || '',
       ellipsis: true
     }
   ];
@@ -108,6 +122,10 @@ const HeroesTable: React.FC<HeroesTableProps> = ({
       rowKey="id"
       loading={loading}
       onChange={handleTableChange}
+      onRow={(record) => ({
+        onClick: () => onRowClick(record),
+        style: { cursor: 'pointer' }
+      })}
       pagination={{
         current: pagination.current,
         pageSize: pagination.pageSize,
